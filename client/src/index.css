@@ -38,14 +38,26 @@ a{
     text-decoration: none;
 }
 
-.toastBody{
-    font-family: "Roboto Flex", sans-serif;
+.Toastify__toast-container--top-right {
+    --toastify-toast-top: max(20px, env(safe-area-inset-top));
+    --toastify-toast-right: max(20px, env(safe-area-inset-right));
+    --toastify-color-error: #e74c3c;
+    --toastify-toast-width: 312px;
+    --toastify-font-family: "Roboto Flex", sans-serif;
+    --toastify-toast-padding: 14px 28px 14px 14px;
+}
+
+.Toastify__toast.toastBody {
     font-size: 1.7rem;
-    transition: Bounce;
-    -webkit-transition: Bounce;
-    -moz-transition: Bounce;
-    -ms-transition: Bounce;
-    -o-transition: Bounce;
+}
+
+.toastBody .Toastify__toast-icon {
+    width: 20px;
+}
+
+.toastBody .Toastify__close-button {
+    top: 8px;
+    right: 8px;
 }
 .errorText{
     font-size: 1rem;

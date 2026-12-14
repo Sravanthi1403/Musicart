@@ -4,7 +4,6 @@ import App from "./App.jsx";
 import "./index.css";
 import { AppContextProvider } from "./store/AppContext.jsx";
 import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <AppContextProvider>
@@ -21,7 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         draggable
         pauseOnHover
         theme="colored"
-        bodyClassName="toastBody"
+        toastClassName="toastBody"
       />
     </React.StrictMode>
   </AppContextProvider>

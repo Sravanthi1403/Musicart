@@ -28,21 +28,10 @@ const userSchema = new mongoose.Schema({
     }
 },{timestamps:true});
 
-//secure the password with the bcrypt
-userSchema.pre('save',async function(next){
-    const user = this;
+userSchema.pre('save', async function () {
+    if (!this.isModified('password')) return;
 
-    if(!user.isModified('password')){
-       return next();
-    }
-
-    try {
-        const saltRound = await bcrypt.genSalt(10);
-        const hashed_password = await bcrypt.hash(user.password, saltRound);
-        user.password = hashed_password;
-    } catch (error) {
-        console.error(error);
-    }
+    this.password = await bcrypt.hash(this.password, 10);
 });
 
 // compare the password using schema method
