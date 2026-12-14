@@ -11,6 +11,7 @@ const cookieParser = require('cookie-parser');
 const cors = require("cors");
 
 dotenv.config({path: './.env'});
+app.set('query parser', 'extended');
 app.use(cookieParser());
 
 const allowedOrigins = [
@@ -35,6 +36,12 @@ app.use(cors({
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Preserve Express 4 validation responses for requests without a parsed body.
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 
 
 

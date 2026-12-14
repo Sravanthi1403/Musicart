@@ -9,7 +9,8 @@ connectDB()
     // Run server ONLY in local development
     if (process.env.NODE_ENV !== "production") {
       const PORT = process.env.PORT || 8000;
-      app.listen(PORT, () => {
+      app.listen(PORT, (error) => {
+        if (error) throw error;
         console.log(`Server running locally on port ${PORT}`);
       });
     }

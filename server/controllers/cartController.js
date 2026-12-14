@@ -43,7 +43,7 @@ const getCartProducts = async (req, res, next) =>{
 const updateCartItemQuantity = async (req, res, next) => {
   try {
       const { cartItemId, newQuantity } = req.body;
-      const updatedCartItem = await Cart.findByIdAndUpdate(cartItemId, { quantity: newQuantity }, { new: true });
+      const updatedCartItem = await Cart.findByIdAndUpdate(cartItemId, { quantity: newQuantity }, { returnDocument: 'after' });
 
       if (!updatedCartItem) {
           return next(new ErrorHandler(404, 'Cart item not found'));

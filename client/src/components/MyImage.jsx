@@ -1,7 +1,9 @@
-import Carousel from "react-multi-carousel";
+import CarouselModule from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import styles from "../styles/SingleProductDetails.module.css";
 import { useAppContext } from "../store/AppContext";
+
+const Carousel = CarouselModule.default ?? CarouselModule;
 
 const responsive = {
   superLargeDesktop: {
