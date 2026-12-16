@@ -8,7 +8,6 @@ const setCookie = require('../utils/cookie');
 
 const signupUser = async (req,res,next) =>{
     try {
-        console.log('from register', req.body);
         const {username,phone,email,password}= req.body;
 
         const existedUser = await User.findOne({
@@ -48,7 +47,6 @@ const signupUser = async (req,res,next) =>{
 
 const loginUser = async (req,res,next) =>{
     try {
-        console.log('from login', req.body);
         const { PhoneOrEmail, password } = req.body;
 
         // Determine if PhoneOrEmail is a phone number or an email address
@@ -61,13 +59,12 @@ const loginUser = async (req,res,next) =>{
             user = await User.findOne({ email: PhoneOrEmail });
         }
 
-        if(!user){
-            return next(new ErrorHandler(404, "User does not exist"));
+        if (!user) {
+            return next(new ErrorHandler(401, "Invalid user credentials"));
         }
 
         // compare password
         const isPasswordMatch = await user.comparePassword(password);
-        console.log("user from login ",user);
 
         if(!isPasswordMatch){
             return next(new ErrorHandler(401, 'Invalid user credentials'));
@@ -114,7 +111,6 @@ const logoutUser = async (req,res) =>{
 const userProfile = async (req, res) =>{
     try {
         const userData = req.user;
-        console.log(userData);
         if (!userData) {
             return next(new errorMiddleware(404, "User data not found"));
         }

@@ -16,7 +16,6 @@ export const ViewCart = () => {
         { cartItemId, newQuantity },
         { withCredentials: true }
       );
-      console.log("Quantity updated successfully:", response.data);
     } catch (error) {
       console.error("Error updating quantity:", error);
     } finally {
@@ -139,7 +138,7 @@ export const ViewCart = () => {
                             onChange={(event) =>
                               handleQuantityChange(
                                 product._id,
-                                event.target.value
+                                Number(event.target.value)
                               )
                             }
                           >

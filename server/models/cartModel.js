@@ -13,9 +13,14 @@ const cartSchema = new mongoose.Schema({
     },
     quantity: {
         type: Number,
-        default: 0,
+        default: 1,
         required: true,
-        max : 8
+        min : 1,
+        max : 8,
+        validate : {
+            validator : Number.isInteger,
+            message : "Quantity must be an integer"
+        }
     }
 });
 const Cart = new mongoose.model("Cart", cartSchema);

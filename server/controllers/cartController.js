@@ -1,9 +1,20 @@
 const Cart = require('../models/cartModel');
 const { ErrorHandler } = require('../utils/ErrorHandler');
+const mongoose = require("mongoose");
+const Product = require('../models/productModel');
 
 const addProductToCart = async (req, res, next) =>{
     try {
-        const {  productId, userId } = req.query;
+        const {  productId } = req.query;
+        if (!mongoose.isObjectIdOrHexString(productId)) {
+          return next(new ErrorHandler(400, "Invalid product ID"));
+        }
+        const product = await Product.findById(productId);
+
+        if (!product) {
+          return next(new ErrorHandler(404, "Product not found"));
+        }
+        const userId = req.user._id;
 
         let cartItem = await Cart.findOne({ userId, productId });
     
@@ -43,7 +54,19 @@ const getCartProducts = async (req, res, next) =>{
 const updateCartItemQuantity = async (req, res, next) => {
   try {
       const { cartItemId, newQuantity } = req.body;
-      const updatedCartItem = await Cart.findByIdAndUpdate(cartItemId, { quantity: newQuantity }, { returnDocument: 'after' });
+      if (!mongoose.isObjectIdOrHexString(cartItemId)) {
+        return next(new ErrorHandler(400, "Invalid cart item ID"));
+      }
+      if (!Number.isInteger(newQuantity) || newQuantity < 1 || newQuantity > 8) {
+        return next(new ErrorHandler(400, "Quantity must be an integer between 1 and 8"));
+      }
+      const updatedCartItem = await Cart.findOneAndUpdate(
+        { _id: cartItemId, userId: req.user._id },
+        { quantity: newQuantity },
+        { returnDocument: 'after',
+          runValidators: true
+         }
+      );
 
       if (!updatedCartItem) {
           return next(new ErrorHandler(404, 'Cart item not found'));
@@ -58,7 +81,7 @@ const updateCartItemQuantity = async (req, res, next) => {
 
 const deleteAllItems = async (req, res, next ) => {
   try {
-    const { userId } = req.query;
+    const userId = req.user._id;
     await Cart.deleteMany({ userId });
     res.status(200).json({ message: 'Cart items deleted successfully' });
   } catch (error) {

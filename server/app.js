@@ -34,6 +34,18 @@ app.use(cors({
   credentials: true
 }));
 
+app.use((req, res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+        if (req.get("X-CSRF-Protection") !== "1") {
+            return res.status(403).json({
+                success: false,
+                message: "CSRF protection failed"
+            });
+        }
+    }
+    next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -13,9 +13,6 @@ export const Checkout = () => {
   const { isMobile, user, cartProducts, fetchCartProducts, fetchAllInvoices } =
     useAppContext();
 
-  console.log("Checkout cartProducts:", cartProducts);
-  console.log("fetchCartProducts:", fetchCartProducts);
-
   const address = useRef("");
 
   const [paymentMethodOption, setPaymentMethodOption] = useState("");
@@ -26,7 +23,6 @@ export const Checkout = () => {
 
   const handleSelectedProduct = (productId) => {
     const product = cartProducts.find((product) => product._id === productId);
-    console.log("Selected product:", product);
 
     setSelectedProduct(product);
   };
@@ -50,36 +46,23 @@ export const Checkout = () => {
       return;
     }
     const orderData = {
-      username: user.username,
-      address,
-      paymentMethod: paymentMethodOption,
-      orderPrice: Number(sum),
-      cartProducts: cartProducts.map((item) => ({
-        productId: item.productId._id,
-        quantity: item.quantity,
-      })),
+      address: address.current,
+      paymentMethod: paymentMethodOption
     };
 
     try {
       const response = await axios.post(
         `${server}/orders/placeOrder`,
         orderData,
-        { withCredentials: true }
+        { withCredentials: true },
       );
-      if (response.status >= 200 && response.status < 300) {
-        fetchAllInvoices();
-        const deleteCartResponse = await axios.delete(
-          `${server}/cart/deleteAllItems?userId=${user._id}`,
-          { withCredentials: true }
-        );
-        if (deleteCartResponse.status === 200) {
-          console.log("Cart items deleted successfully");
-          fetchCartProducts();
-          navigate("/success");
-        }
-        console.log(response.data.message);
+      if (response.status === 201) {
+        await fetchAllInvoices();
+        await fetchCartProducts();
+
         address.current = "";
         setPaymentMethodOption("");
+        navigate("/success");
       }
     } catch (error) {
       console.error("Error placing order:", error);

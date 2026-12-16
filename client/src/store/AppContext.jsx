@@ -32,7 +32,7 @@ export const AppContextProvider = ({ children }) => {
 
   // Auth State
   const [isLoggedIn, setIsLoggedIn] = useState(() =>
-    safeParse("isLoggedIn", false)
+    safeParse("isLoggedIn", false),
   );
   const [user, setUser] = useState(() => safeParse("userProfile", null));
 
@@ -42,7 +42,7 @@ export const AppContextProvider = ({ children }) => {
 
   // Cart State
   const [cartProducts, setCartProducts] = useState(() =>
-    safeParse("cartProducts", [])
+    safeParse("cartProducts", []),
   );
   const [isCartUpdated, setIsCartUpdated] = useState(false);
 
@@ -94,7 +94,7 @@ export const AppContextProvider = ({ children }) => {
       setUser(response.data.userData);
       localStorage.setItem(
         "userProfile",
-        JSON.stringify(response.data.userData)
+        JSON.stringify(response.data.userData),
       );
       setIsLoggedIn(true);
       localStorage.setItem("isLoggedIn", true);
@@ -106,7 +106,7 @@ export const AppContextProvider = ({ children }) => {
   };
 
   const logoutAPICall = async () => {
-    await axios.get(`${server}/user/logout`, { withCredentials: true });
+    await axios.post(`${server}/user/logout`, { withCredentials: true });
     localStorage.clear();
     setUser(null);
     setIsLoggedIn(false);
@@ -132,7 +132,7 @@ export const AppContextProvider = ({ children }) => {
       setCartProducts(response.data.cartItems || []);
       localStorage.setItem(
         "cartProducts",
-        JSON.stringify(response.data.cartItems || [])
+        JSON.stringify(response.data.cartItems || []),
       );
     } catch {
       setCartProducts([]);
@@ -147,7 +147,7 @@ export const AppContextProvider = ({ children }) => {
       setInvoices(response.data.userOrders || []);
       localStorage.setItem(
         "invoices",
-        JSON.stringify(response.data.userOrders || [])
+        JSON.stringify(response.data.userOrders || []),
       );
     } catch {
       setInvoices([]);
@@ -165,7 +165,7 @@ export const AppContextProvider = ({ children }) => {
 
       const response = await axios.get(
         `${server}/products/productSearch?search=${query}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       setSearchResults(response.data || []);
@@ -200,9 +200,11 @@ export const AppContextProvider = ({ children }) => {
     }, 300);
   }, []);
 
-  const handleAddToCart = async (productId, userId) => {
+  const handleAddToCart = async (productId) => {
     await axios.post(
-      `${server}/cart/addProductToCart?productId=${productId}&userId=${userId}`
+      `${server}/cart/addProductToCart?productId=${productId}`,
+      null,
+      { withCredentials: true },
     );
     setIsCartUpdated(true);
     setTimeout(() => setIsCartUpdated(false), 1000);
