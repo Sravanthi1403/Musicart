@@ -106,7 +106,7 @@ export const AppContextProvider = ({ children }) => {
   };
 
   const logoutAPICall = async () => {
-    await axios.post(`${server}/user/logout`, { withCredentials: true });
+    await axios.post(`${server}/user/logout`, null, { withCredentials: true });
     localStorage.clear();
     setUser(null);
     setIsLoggedIn(false);
