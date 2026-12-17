@@ -44,7 +44,6 @@ export const AppContextProvider = ({ children }) => {
   const [cartProducts, setCartProducts] = useState(() =>
     safeParse("cartProducts", []),
   );
-  const [isCartUpdated, setIsCartUpdated] = useState(false);
 
   // Search State
   const [isSearching, setIsSearching] = useState(false);
@@ -68,12 +67,6 @@ export const AppContextProvider = ({ children }) => {
       fetchAllInvoices();
     }
   }, [isLoggedIn]);
-
-  useEffect(() => {
-    if (isCartUpdated) {
-      fetchCartProducts();
-    }
-  }, [isCartUpdated]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -206,8 +199,8 @@ export const AppContextProvider = ({ children }) => {
       null,
       { withCredentials: true },
     );
-    setIsCartUpdated(true);
-    setTimeout(() => setIsCartUpdated(false), 1000);
+
+    await fetchCartProducts();
   };
 
   return (
@@ -231,7 +224,6 @@ export const AppContextProvider = ({ children }) => {
         cartProducts,
         invoices,
         fetchCartProducts,
-        setIsCartUpdated,
         fetchAllInvoices,
       }}
     >

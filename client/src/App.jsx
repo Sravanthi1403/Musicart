@@ -14,8 +14,8 @@ import { Logout } from "./components/Logout";
 import "./index.css";
 import { PageNotFound } from "./pages/PageNotFound";
 
-// export const server = "http://localhost:8000/api";
-export const server = "https://musicart-backend-mocha.vercel.app/api";
+export const server = "http://localhost:8000/api";
+// export const server = "https://musicart-backend-mocha.vercel.app/api";
 
 const App = () => {
   return (

@@ -8,6 +8,6 @@ router.route('/addProductToCart').post(isAuthenticated, cartControllers.addProdu
 router.route('/getCartProducts').get(isAuthenticated, cartControllers.getCartProducts);
 router.route('/updateQuantity').put(isAuthenticated, cartControllers.updateCartItemQuantity);
 router.route('/deleteAllItems').delete(isAuthenticated, cartControllers.deleteAllItems);
-
+router.route("/removeItem/:cartItemId").delete(isAuthenticated, cartControllers.removeCartItem);
 
 module.exports = router;

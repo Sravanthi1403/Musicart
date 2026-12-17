@@ -23,5 +23,10 @@ const cartSchema = new mongoose.Schema({
         }
     }
 });
+cartSchema.index(
+    { userId: 1, productId: 1 },
+    { unique: true }
+);
+
 const Cart = new mongoose.model("Cart", cartSchema);
 module.exports = Cart

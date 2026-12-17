@@ -5,26 +5,51 @@ import backArrow from "../assets/backArrow.png";
 import myCart from "../assets/myCart.png";
 import axios from "axios";
 import { server } from "../App";
+import { toast } from "react-toastify";
 
 export const ViewCart = () => {
-  const { isMobile, cartProducts, setIsCartUpdated, loading } = useAppContext();
+  const { isMobile, cartProducts, fetchCartProducts, loading } =
+    useAppContext();
 
   const handleQuantityChange = async (cartItemId, newQuantity) => {
     try {
       const response = await axios.put(
         `${server}/cart/updateQuantity`,
         { cartItemId, newQuantity },
-        { withCredentials: true }
+        { withCredentials: true },
       );
+      await fetchCartProducts();
     } catch (error) {
       console.error("Error updating quantity:", error);
-    } finally {
-      setIsCartUpdated(true);
-      setTimeout(() => {
-        setIsCartUpdated(false);
-      }, 1000);
     }
   };
+
+  if (!cartProducts?.length) {
+    return (
+      <div
+        className={styles.viewCartContainer}
+        style={{
+          textAlign: "center",
+          lineHeight: "5",
+        }}
+      >
+        <h1>
+          <span>
+            <img
+              src={myCart}
+              alt=""
+              style={{ height: "5vh", paddingRight: "10px" }}
+            />
+          </span>
+          My Cart
+        </h1>
+        <h2>{loading ? "Loading..." : "Your cart is empty!"}</h2>
+        <h2>
+          <Link to="/">Continue shopping</Link>
+        </h2>
+      </div>
+    );
+  }
 
   let totalSum = 0;
 
@@ -34,6 +59,19 @@ export const ViewCart = () => {
     totalSum += itemPrice * itemQuantity;
   });
   const orderPrice = totalSum + 45;
+
+  const handleRemoveItem = async (cartItemId) => {
+    try {
+      await axios.delete(`${server}/cart/removeItem/${cartItemId}`, {
+        withCredentials: true,
+      });
+
+      await fetchCartProducts();
+      toast.success("Item removed");
+    } catch (error) {
+      toast.error("Unable to remove item");
+    }
+  };
 
   return (
     <>
@@ -72,6 +110,33 @@ export const ViewCart = () => {
                         <h2>₹{product.productId.price}</h2>
                         <p>Color : {product.productId.color}</p>
                         <p>In Stock</p>
+                        <button
+                          type="button"
+                          className={styles.removeButton}
+                          onClick={() => handleRemoveItem(product._id)}
+                        >
+                          Remove
+                        </button>
+                        <label>
+                          Quantity:
+                          <select
+                            value={product.quantity}
+                            onChange={(event) =>
+                              handleQuantityChange(
+                                product._id,
+                                Number(event.target.value),
+                              )
+                            }
+                          >
+                            {Array.from({ length: 8 }, (_, i) => i + 1).map(
+                              (qty) => (
+                                <option key={qty} value={qty}>
+                                  {qty}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </label>
                         <p>Convenience Fee ₹45</p>
                         <p className={styles.total}>
                           Total:{" "}
@@ -79,7 +144,7 @@ export const ViewCart = () => {
                             ₹
                             {(
                               parseInt(
-                                product.productId.price.replace(",", "")
+                                product.productId.price.replace(",", ""),
                               ) * parseInt(product.quantity)
                             ).toLocaleString()}
                           </span>
@@ -122,6 +187,13 @@ export const ViewCart = () => {
                           <p>Color : {product.productId.color}</p>
                           <br />
                           <p>{product.productId.available}</p>
+                          <button
+                            type="button"
+                            className={styles.removeButton}
+                            onClick={() => handleRemoveItem(product._id)}
+                          >
+                            Remove
+                          </button>
                         </div>
                         <div className={styles.price}>
                           <h2>Price</h2>
@@ -134,11 +206,11 @@ export const ViewCart = () => {
                           <select
                             name="quantity"
                             id="quantity"
-                            defaultValue={product.quantity}
+                            value={product.quantity}
                             onChange={(event) =>
                               handleQuantityChange(
                                 product._id,
-                                Number(event.target.value)
+                                Number(event.target.value),
                               )
                             }
                           >
@@ -159,7 +231,7 @@ export const ViewCart = () => {
                             ₹
                             {(
                               parseInt(
-                                product.productId.price.replace(",", "")
+                                product.productId.price.replace(",", ""),
                               ) * parseInt(product.quantity)
                             ).toLocaleString()}
                           </p>

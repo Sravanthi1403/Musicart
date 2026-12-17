@@ -3,38 +3,63 @@ const { ErrorHandler } = require('../utils/ErrorHandler');
 const mongoose = require("mongoose");
 const Product = require('../models/productModel');
 
-const addProductToCart = async (req, res, next) =>{
+const addProductToCart = async (req, res, next) => {
     try {
-        const {  productId } = req.query;
+        const { productId } = req.query;
+        const userId = req.user._id;
+
         if (!mongoose.isObjectIdOrHexString(productId)) {
-          return next(new ErrorHandler(400, "Invalid product ID"));
+            return next(new ErrorHandler(400, "Invalid product ID"));
         }
+
         const product = await Product.findById(productId);
 
         if (!product) {
-          return next(new ErrorHandler(404, "Product not found"));
+            return next(new ErrorHandler(404, "Product not found"));
         }
-        const userId = req.user._id;
 
-        let cartItem = await Cart.findOne({ userId, productId });
-    
+        const filter = {
+            userId,
+            productId,
+            quantity: { $lt: 8 }
+        };
+
+        let cartItem;
+
+        try {
+            cartItem = await Cart.findOneAndUpdate(
+                filter,
+                { $inc: { quantity: 1 } },
+                {
+                    upsert: true,
+                    returnDocument: "after",
+                    setDefaultsOnInsert: false
+                }
+            );
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+
+            cartItem = await Cart.findOneAndUpdate(
+                filter,
+                { $inc: { quantity: 1 } },
+                { returnDocument: "after" }
+            );
+        }
+
         if (!cartItem) {
-          cartItem = new Cart({ userId, productId, quantity: 1 });
-        } else {
-          if (cartItem.quantity >= 8) {
-            return next(new ErrorHandler(400,'Quantity limit exceeded'));
-          }
-          cartItem.quantity++;
+            return next(new ErrorHandler(400, "Quantity limit exceeded"));
         }
 
-        await cartItem.save();
-    
-        res.status(200).json({ message: 'Product added to cart', cartItem });
-      } catch (error) {
-        console.error('Error adding product to cart:', error);
-        return next(new ErrorHandler(500,'Internal server error'));
-      }
-}
+        res.status(200).json({
+            message: "Product added to cart",
+            cartItem
+        });
+
+    } catch (error) {
+        console.error("Error adding product:", error);
+        return next(new ErrorHandler(500, "Internal server error"));
+    }
+};
 
 const getCartProducts = async (req, res, next) =>{
   try {
@@ -90,4 +115,30 @@ const deleteAllItems = async (req, res, next ) => {
   }
 }
 
-module.exports = {addProductToCart, getCartProducts, updateCartItemQuantity, deleteAllItems };
+const removeCartItem = async (req, res, next) => {
+    try {
+        const { cartItemId } = req.params;
+
+        if (!mongoose.isObjectIdOrHexString(cartItemId)) {
+            return next(new ErrorHandler(400, "Invalid cart item ID"));
+        }
+
+        const deletedItem = await Cart.findOneAndDelete({
+            _id: cartItemId,
+            userId: req.user._id
+        });
+
+        if (!deletedItem) {
+            return next(new ErrorHandler(404, "Cart item not found"));
+        }
+
+        res.status(200).json({
+            message: "Item removed successfully"
+        });
+
+    } catch (error) {
+        return next(new ErrorHandler(500, "Internal server error"));
+    }
+};
+
+module.exports = {addProductToCart, getCartProducts, updateCartItemQuantity, deleteAllItems, removeCartItem };
