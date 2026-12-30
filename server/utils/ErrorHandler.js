@@ -14,10 +14,6 @@ class ErrorHandler extends Error {
 const errorMiddleware = (err, req, res, next) => {
   res
     .status(err.statusCode || 500)
-    .set({
-      "Access-Control-Allow-Origin": req.headers.origin,
-      "Access-Control-Allow-Credentials": "true"
-    })
     .json({
       success: false,
       message: err.message || "Internal Server Error"

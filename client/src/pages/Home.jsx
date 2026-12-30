@@ -98,7 +98,7 @@ export const Home = () => {
         `${server}/products/sort?sortBy=${sortingOption}`,
         {
           withCredentials: true,
-        }
+        },
       );
       setSortedProducts(response.data);
       setLoading(false);
@@ -121,6 +121,17 @@ export const Home = () => {
       console.error("Error fetching filtered products:", error);
       setLoading(false);
     }
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      headphoneType: "",
+      company: "",
+      color: "",
+      priceRange: "",
+    });
+
+    setSortingOption("");
   };
 
   const MAX_TITLE_LENGTH = isMobile ? 15 : 25;
@@ -199,6 +210,7 @@ export const Home = () => {
                   <CustomSelect
                     options={sortBy}
                     placeholder="Sort by"
+                    value={sortingOption}
                     onSelect={handleSortChange}
                   />
                 </div>
@@ -206,6 +218,7 @@ export const Home = () => {
                   <CustomSelect
                     options={headphoneTypes}
                     placeholder="Headphone type"
+                    value={filters.headphoneType}
                     onSelect={(option) =>
                       handleFilterChange(option, "headphoneType")
                     }
@@ -213,20 +226,30 @@ export const Home = () => {
                   <CustomSelect
                     options={companies}
                     placeholder="Company"
+                    value={filters.company}
                     onSelect={(option) => handleFilterChange(option, "company")}
                   />
                   <CustomSelect
                     options={colors}
                     placeholder="Color"
+                    value={filters.color}
                     onSelect={(option) => handleFilterChange(option, "color")}
                   />
                   <CustomSelect
                     options={priceRanges}
                     placeholder="Price"
+                    value={filters.priceRange}
                     onSelect={(option) =>
                       handleFilterChange(option, "priceRange")
                     }
                   />
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className={styles.resetButton}
+                  >
+                    Reset Filters
+                  </button>
                 </div>
               </div>
             ) : (
@@ -247,6 +270,7 @@ export const Home = () => {
                   <CustomSelect
                     options={headphoneTypes}
                     placeholder="Headphone type"
+                    value={filters.headphoneType}
                     onSelect={(option) =>
                       handleFilterChange(option, "headphoneType")
                     }
@@ -254,26 +278,37 @@ export const Home = () => {
                   <CustomSelect
                     options={companies}
                     placeholder="Company"
+                    value={filters.company}
                     onSelect={(option) => handleFilterChange(option, "company")}
                   />
                   <CustomSelect
                     options={colors}
                     placeholder="Color"
+                    value={filters.color}
                     onSelect={(option) => handleFilterChange(option, "color")}
                   />
                   <CustomSelect
                     options={priceRanges}
                     placeholder="Price"
+                    value={filters.priceRange}
                     onSelect={(option) =>
                       handleFilterChange(option, "priceRange")
                     }
                   />
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className={styles.resetButton}
+                  >
+                    Reset Filters
+                  </button>
                 </div>
                 <div className={styles.sort}>
                   Sort By :
                   <CustomSelect
                     options={sortBy}
                     placeholder="Featured"
+                    value={sortingOption}
                     onSelect={handleSortChange}
                   />
                 </div>
@@ -630,6 +665,7 @@ export const Home = () => {
                     error={error}
                     options={feedbackTypeOptions}
                     placeholder="Choose the Type"
+                    value={feedbackType}
                     onSelect={handleFeedbackTypeChange}
                   />
                 </div>

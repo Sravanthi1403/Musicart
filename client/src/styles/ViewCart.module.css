@@ -180,7 +180,22 @@
     height: 5vh;
     width: 18vw;
 }
-
+.removeButton {
+    background: transparent;
+    color: #c62828;
+    border: none;
+    cursor: pointer;
+    padding: 5px 0;
+    font-weight: 500;
+    background-color: var(--btn-bg-color4);
+    border-radius: 0.5rem;
+    -webkit-border-radius: 0.5rem;
+    -moz-border-radius: 0.5rem;
+    -ms-border-radius: 0.5rem;
+    -o-border-radius: 0.5rem;
+    padding : 5px 8px;
+    margin-top: 10px;
+}
 
 @media (max-width: 768px){
     .viewCartContainer{
@@ -224,7 +239,7 @@
         width: 100%;
     }
     .cartItems .item{
-        height: 27vh;
+        height: 35vh;
         gap: 6%;
         padding: 2vh 0;
         background-color: #E1E1E1;
@@ -256,9 +271,13 @@
         & p:first-of-type{
             font-size: 1.5rem;
         }
+        & label{
+            display: block;
+            padding: 5px;
+        }
         & .total{
             font-size: 1.5rem;
-            margin-top: 3rem;
+            margin-top: 1rem;
             & span{
                 font-weight: 500;
             }
